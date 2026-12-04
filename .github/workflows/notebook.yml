@@ -1,0 +1,14 @@
+name: Notebook verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  notebook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --python 3.12
+      - run: uv run --frozen ruff check recommender.py test_recommender.py
+      - run: uv run --frozen python -m unittest -v
+      - run: uv run --frozen jupyter nbconvert --execute --to html --output-dir build Restaurant_recommendation_system.ipynb
