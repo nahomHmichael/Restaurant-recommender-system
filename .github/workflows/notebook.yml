@@ -2,9 +2,13 @@ name: Notebook verification
 on: [push, pull_request]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   notebook:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -12,3 +16,10 @@ jobs:
       - run: uv run --frozen ruff check recommender.py test_recommender.py
       - run: uv run --frozen python -m unittest -v
       - run: uv run --frozen jupyter nbconvert --execute --to html --output-dir build Restaurant_recommendation_system.ipynb
+      - name: Save verified demo output
+        uses: actions/upload-artifact@v4
+        with:
+          name: restaurant-demo
+          path: build/Restaurant_recommendation_system.html
+          if-no-files-found: error
+          retention-days: 7
